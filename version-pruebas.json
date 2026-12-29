@@ -1,9 +1,9 @@
 {
-  "versionCode": 91,
-  "versionName": "3.70-pruebas",
-  "apkUrl": "https://raw.githubusercontent.com/juantzn/razermax-pruebas-panel/main/razermax-pruebas-v3.70.apk",
-  "notas": "Portadas en alta calidad",
+  "versionCode": 92,
+  "versionName": "3.71-pruebas",
+  "apkUrl": "https://raw.githubusercontent.com/juantzn/razermax-pruebas-panel/main/razermax-pruebas-v3.71.apk",
+  "notas": "Portada oficial sin nombre en calidad original",
   "obligatorio": true,
   "sizeBytes": 468386,
-  "sha256": "eef02f1451e689f021b42c22956619dab7c4ac4b794ea8b12cfbc3589d38e551"
+  "sha256": "d4ed82c7bd9f51e7ad2a1ce94d4e64e343b7e2042cc33427b7cdb332090aa1f3"
 }

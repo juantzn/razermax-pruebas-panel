@@ -363,7 +363,7 @@ body.sheetOpen{overflow:hidden}
         <label>…o enlace https de la portada</label>
         <input id="movPosterUrl" placeholder="https://…/portada.jpg" oninput="Panel.posterUrlTyped()">
         <label>Enlace del video: MP4 directo de Internet Archive</label>
-        <div class="row videoUrlRow"><input id="movVideoUrl" placeholder="https://archive.org/download/…/pelicula.mp4" oninput="Panel.videoUrlTyped()"><button class="btn ghost small" type="button" onclick="Panel.testVideo()">Probar video</button></div>
+        <div class="row videoUrlRow"><input id="movVideoUrl" placeholder="https://…/pelicula.mp4 o pelicula.mkv" oninput="Panel.videoUrlTyped()"><button class="btn ghost small" type="button" onclick="Panel.testVideo()">Probar video</button></div>
         <details class="howto"><summary>¿Cómo sacar el enlace?</summary><p>Sube tu video .mp4 a tu cuenta de archive.org. En la página del video baja hasta <b>Download Options</b>, clic derecho en el archivo <b>MPEG4</b> (o el .mp4 original) → <b>Copiar dirección de enlace</b>. Debe empezar con https://archive.org/download/ y terminar en .mp4.</p></details>
         <p class="coverHint" id="movVideoHint" hidden></p>
         <button class="btn ghost small" type="button" id="movFindMp4Btn" hidden onclick="Panel.findArchiveMp4()">Buscar .mp4</button>
@@ -417,7 +417,7 @@ body.sheetOpen{overflow:hidden}
         <input id="setM3uName" placeholder="Ej. Películas de Jose">
         <label>Enlace de tu lista M3U</label>
         <input id="setM3uUrl" placeholder="https://…/mi-lista.m3u" autocomplete="off">
-        <p class="hint">La app de pruebas lee tu lista y muestra tus películas en las mismas filas de siempre: <b>group-title</b> es la categoría y <b>tvg-logo</b> es la portada. Formato: #EXTINF:-1 tvg-logo="https://…/portada.jpg" group-title="Acción",Nombre de la película y en la línea siguiente el enlace .mp4 o .m3u8. Usa un enlace sin contraseña: quien tenga la app podría verlo.</p>
+        <p class="hint">La app de pruebas lee tu lista y muestra tus películas en las mismas filas de siempre: <b>group-title</b> es la categoría y <b>tvg-logo</b> es la portada. Formato: #EXTINF:-1 tvg-logo="https://…/portada.jpg" group-title="Acción",Nombre de la película y en la línea siguiente el enlace .mp4, .m3u8 o .mkv. Usa un enlace sin contraseña: quien tenga la app podría verlo.</p>
         <button class="btn ghost" onclick="Panel.testM3u()">Probar mi lista</button>
         <div class="msg" id="m3uMsg"></div>
         <button class="btn" onclick="Panel.saveSettings()">Guardar ajustes</button>
@@ -1563,7 +1563,7 @@ var Panel={
     var videoUrl=Panel.normalizeArchiveUrl($("movVideoUrl").value);
     $("movVideoUrl").value=videoUrl;
     if(videoUrl&&videoUrl.indexOf("https://")!==0){Panel.msg("movMsg","El video debe ser un enlace https.");return;}
-    if(videoUrl&&!Panel.isYouTubeUrl(videoUrl)&&!/\.(mp4|webm|mov|m4v|m3u8)(\?|#|$)/i.test(videoUrl)){
+    if(videoUrl&&!Panel.isYouTubeUrl(videoUrl)&&!/\.(mp4|webm|mov|m4v|mkv|m3u8)(\?|#|$)/i.test(videoUrl)){
       Panel.msg("movMsg","Ese enlace no es un video directo. Pega el .mp4 de Internet Archive (Download Options → MPEG4 → Copiar dirección de enlace).");return;}
     if(body.trailer_url&&body.trailer_url.indexOf("https://")!==0){Panel.msg("movMsg","El tráiler debe ser un enlace https.");return;}
     if(body.trailer_url&&!Panel.isYouTubeUrl(body.trailer_url)&&!/\.(mp4|webm|mov|m4v)(\?|#|$)/i.test(body.trailer_url)){

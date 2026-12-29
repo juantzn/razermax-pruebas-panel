@@ -420,6 +420,12 @@ body.sheetOpen{overflow:hidden}
         <p class="hint">La app de pruebas lee tu lista y muestra tus películas en las mismas filas de siempre: <b>group-title</b> es la categoría y <b>tvg-logo</b> es la portada. Formato: #EXTINF:-1 tvg-logo="https://…/portada.jpg" group-title="Acción",Nombre de la película y en la línea siguiente el enlace .mp4, .m3u8 o .mkv. Usa un enlace sin contraseña: quien tenga la app podría verlo.</p>
         <button class="btn ghost" onclick="Panel.testM3u()">Probar mi lista</button>
         <div class="msg" id="m3uMsg"></div>
+        <h3>Catálogo TMDB</h3>
+        <label>Tu API key de TMDB</label>
+        <input id="setTmdbKey" type="password" placeholder="Pega tu API key de TMDB" autocomplete="off">
+        <p class="hint">La app usa TMDB solo para pósters, info, géneros y buscador. Las películas se reproducen con tus enlaces del panel o de tu lista propia.</p>
+        <button class="btn ghost" onclick="Panel.testTmdb()">Probar TMDB</button>
+        <div class="msg" id="tmdbMsg"></div>
         <button class="btn" onclick="Panel.saveSettings()">Guardar ajustes</button>
         <div class="msg" id="setMsg"></div>
       </div>
@@ -1692,6 +1698,7 @@ var Panel={
       $("setWindowEnd").value=String(s.claim_end||"22:00").slice(0,5);
       $("setM3uName").value=s.m3u_name||"";
       $("setM3uUrl").value=s.m3u_url||"";
+      $("setTmdbKey").value=s.tmdb_api_key||"";
     }).catch(function(){});
   },
   testM3u:function(){
@@ -1706,6 +1713,15 @@ var Panel={
       if(links)Panel.msg("m3uMsg","Lista leída: "+links+" enlaces"+(entries?" ("+entries+" con nombre)":"")+(first?". Primera: "+first.trim().slice(0,60):"")+". Guarda los ajustes para verla en la app.",true);
       else Panel.msg("m3uMsg","Se leyó el enlace pero no hay películas. Revisa el formato M3U.");
     }).catch(function(){Panel.msg("m3uMsg","No se pudo leer la lista desde aquí. Puede ser el enlace o que el servidor no deja leerla desde el navegador; la app la intentará igual al guardar.");});
+  },
+  testTmdb:function(){
+    var key=$("setTmdbKey").value.trim();
+    if(!key){Panel.msg("tmdbMsg","Pega primero tu API key de TMDB.");return;}
+    Panel.msg("tmdbMsg","Probando TMDB…",true);
+    fetch("https://api.themoviedb.org/3/discover/movie?api_key="+encodeURIComponent(key)+"&language=es&sort_by=popularity.desc&page=1")
+    .then(function(r){if(!r.ok)throw new Error("tmdb "+r.status);return r.json();})
+    .then(function(d){Panel.msg("tmdbMsg","TMDB funciona: "+((d.results||[]).length)+" películas populares. Guarda los ajustes para verlas en la app.",true);})
+    .catch(function(){Panel.msg("tmdbMsg","TMDB rechazó la clave. Revisa que sea tu API key (v3) completa.");});
   },
   saveSettings:function(){
     var m3uUrl=$("setM3uUrl").value.trim();
@@ -1724,6 +1740,7 @@ var Panel={
       claim_end:$("setWindowEnd").value||"22:00",
       m3u_name:$("setM3uName").value.trim().slice(0,60),
       m3u_url:m3uUrl,
+      tmdb_api_key:$("setTmdbKey").value.trim(),
       updated_at:new Date().toISOString()};
     Panel.api("/rest/v1/app_settings?id=eq.1",{method:"PATCH",body:body,headers:{Prefer:"return=minimal"}})
     .then(function(){Panel.msg("setMsg","Ajustes guardados. La app los toma sola.",true);})

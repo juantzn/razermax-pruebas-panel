@@ -1,9 +1,9 @@
 {
-  "apkUrl": "https://raw.githubusercontent.com/juantzn/razermax-pruebas-panel/main/razermax-pruebas-v3.85.apk",
-  "notas": "Destacada cortita: Para ti, solo genero principal y ano",
+  "apkUrl": "https://raw.githubusercontent.com/juantzn/razermax-pruebas-panel/main/razermax-pruebas-v3.86.apk",
+  "notas": "Detalle centrado parejo: Para ti, genero principal y ano, logo centrado y distancias parejas",
   "obligatorio": true,
-  "sha256": "232af7d32daf1149b88b57d9a5d882a6a25d1eac398f0103294d5040eb4ebe39",
+  "sha256": "29ef5f2123fd1c02ed49a73c159c4c2949c44fdf6759c9f50d6a255e979ffb65",
   "sizeBytes": 476578,
-  "versionCode": 106,
-  "versionName": "3.85-pruebas"
+  "versionCode": 107,
+  "versionName": "3.86-pruebas"
 }

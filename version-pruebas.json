@@ -1,9 +1,9 @@
 {
-  "versionCode": 90,
-  "versionName": "3.69-pruebas",
-  "apkUrl": "https://raw.githubusercontent.com/juantzn/razermax-pruebas-panel/main/razermax-pruebas-v3.69.apk",
-  "notas": "Series TMDB y destacada con logo",
+  "versionCode": 91,
+  "versionName": "3.70-pruebas",
+  "apkUrl": "https://raw.githubusercontent.com/juantzn/razermax-pruebas-panel/main/razermax-pruebas-v3.70.apk",
+  "notas": "Portadas en alta calidad",
   "obligatorio": true,
   "sizeBytes": 468386,
-  "sha256": "d9c052961553725fa0582133419c33fa61e84267c49255d3deaa1cd7674ab420"
+  "sha256": "eef02f1451e689f021b42c22956619dab7c4ac4b794ea8b12cfbc3589d38e551"
 }

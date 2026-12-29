@@ -1,9 +1,1 @@
-{
-  "versionCode": 102,
-  "versionName": "3.81-pruebas",
-  "apkUrl": "https://raw.githubusercontent.com/juantzn/razermax-pruebas-panel/main/razermax-pruebas-v3.81.apk",
-  "notas": "Notificaciones con mini logo y boton Limpiar",
-  "obligatorio": true,
-  "sizeBytes": 472482,
-  "sha256": "b1adec40a67c8903632d1b87b876be8af7f8aab75d3c51381d41f9106d0b3705"
-}
+{"apkUrl":"https://raw.githubusercontent.com/juantzn/razermax-pruebas-panel/main/razermax-pruebas-v3.82.apk","notas":"Nunca doble nombre en destacadas, regla estricta","obligatorio":true,"sha256":"6e483a1d2d7b0becd5e4854a832fc5214a25766b8044115a963f825e9af700f4","sizeBytes":472482,"versionCode":103,"versionName":"3.82-pruebas"}

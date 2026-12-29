@@ -1443,8 +1443,10 @@ var Panel={
       return '<div class="item">'+(m.poster?'<img class="posterThumb" loading="lazy" src="'+esc(m.poster)+'" alt="">':'<div class="posterThumb posterThumbFallback">'+icon("film")+'</div>')+
       '<div class="cardBody"><h4>'+esc(m.title)+' '+(own?'<span class="pill g">En tu panel</span>':'<span class="pill y">Solo catálogo</span>')+'</h4>'+
       '<p>'+esc([m.genre,m.year].filter(Boolean).join(" · "))+'</p>'+
-      '<div class="actions"><button class="btn small" onclick="Panel.addTmdbToPanel('+i+')">'+(own?"Editar":"Añadir a la app")+'</button>'+
-      '<button class="btn small ghost" onclick="Panel.tmdbTrailer('+i+',true)">Tráiler</button></div></div></div>';
+      '<div class="actions"><button class="btn small" onclick="Panel.addTmdbToPanel('+i+')">'+(own?"Editar todo":"Añadir a la app")+'</button>'+
+      '<button class="btn small ghost" onclick="Panel.addTmdbToPanel('+i+',\'movPosterUrl\')">Portada</button>'+
+      '<button class="btn small ghost" onclick="Panel.addTmdbToPanel('+i+',\'movTrailer\')">Tráiler</button>'+
+      '<button class="btn small ghost" onclick="Panel.addTmdbToPanel('+i+',\'movVideoUrl\')">Video</button></div></div></div>';
     }).join(""):'<div class="empty">Toca Buscar para ver el catálogo TMDB.</div>';
   },
   tmdbTrailer:function(i,open){
@@ -1457,10 +1459,11 @@ var Panel={
       if(open){if(url)window.open(url,"_blank");else Panel.toast("TMDB no tiene tráiler para esta.");}
       return url;}).catch(function(){return "";});
   },
-  addTmdbToPanel:function(i){
+  addTmdbToPanel:function(i,focusId){
     var m=Panel.tmdbCatalog[i];if(!m)return;
     var own=Panel.movies.filter(function(x){return x.title.toLowerCase()===m.title.toLowerCase();})[0];
     if(own){Panel.editMovie(own.id);
+      if(focusId)setTimeout(function(){var el=$(focusId);if(el){el.focus();el.scrollIntoView({block:"center"});}},80);
       if(!$("movTrailer").value)Panel.tmdbTrailer(i,false).then(function(u){
         if(u){$("movTrailer").value=u;Panel.trailerTyped();}});
       return;}
@@ -1469,6 +1472,7 @@ var Panel={
     $("movDesc").value=m.desc;$("movPosterUrl").value=m.poster;
     $("movPublished").checked=true;$("movFormTitle").textContent="Añadir desde TMDB";
     Panel.posterPreviewShow(m.poster);Panel.openSheet("movFormPanel");
+    if(focusId)setTimeout(function(){var el=$(focusId);if(el){el.focus();el.scrollIntoView({block:"center"});}},80);
     Panel.tmdbTrailer(i,false).then(function(u){
       if(u){$("movTrailer").value=u;Panel.trailerTyped();
         Panel.msg("movMsg","Tráiler puesto solo. Pega tu enlace de video y guarda para publicarla.",true);}

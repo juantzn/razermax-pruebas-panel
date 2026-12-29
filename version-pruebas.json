@@ -1,1 +1,9 @@
-{"apkUrl": "https://raw.githubusercontent.com/juantzn/razermax-pruebas-panel/main/razermax-pruebas-v3.84.apk", "notas": "Destacadas como Mi pobre angelito: logo completo centrado, generos en una linea sin guion", "obligatorio": true, "sha256": "cb3ca45aa942092fc536f984a4b867cb615d026e6591aae982a9cba6146d8ad8", "sizeBytes": 476578, "versionCode": 105, "versionName": "3.84-pruebas"}
+{
+  "apkUrl": "https://raw.githubusercontent.com/juantzn/razermax-pruebas-panel/main/razermax-pruebas-v3.85.apk",
+  "notas": "Destacada cortita: Para ti, solo genero principal y ano",
+  "obligatorio": true,
+  "sha256": "232af7d32daf1149b88b57d9a5d882a6a25d1eac398f0103294d5040eb4ebe39",
+  "sizeBytes": 476578,
+  "versionCode": 106,
+  "versionName": "3.85-pruebas"
+}

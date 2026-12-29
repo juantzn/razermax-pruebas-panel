@@ -1,9 +1,9 @@
 {
-  "versionCode": 88,
-  "versionName": "3.67-pruebas",
-  "apkUrl": "https://raw.githubusercontent.com/juantzn/razermax-pruebas-panel/main/razermax-pruebas-v3.67.apk",
-  "notas": "Portadas tamano poster",
+  "versionCode": 90,
+  "versionName": "3.69-pruebas",
+  "apkUrl": "https://raw.githubusercontent.com/juantzn/razermax-pruebas-panel/main/razermax-pruebas-v3.69.apk",
+  "notas": "Series TMDB y destacada con logo",
   "obligatorio": true,
   "sizeBytes": 468386,
-  "sha256": "49f92c37c2d44a3fce140c9a89bc2e61ae329679c8bb05b35386a0a252519bd7"
+  "sha256": "d9c052961553725fa0582133419c33fa61e84267c49255d3deaa1cd7674ab420"
 }

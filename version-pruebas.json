@@ -1,9 +1,9 @@
 {
-  "versionCode": 96,
-  "versionName": "3.75-pruebas",
-  "apkUrl": "https://raw.githubusercontent.com/juantzn/razermax-pruebas-panel/main/razermax-pruebas-v3.75.apk",
-  "notas": "Anadir MP4 no cambia portada ni nombre",
+  "versionCode": 97,
+  "versionName": "3.76-pruebas",
+  "apkUrl": "https://raw.githubusercontent.com/juantzn/razermax-pruebas-panel/main/razermax-pruebas-v3.76.apk",
+  "notas": "Destacadas se deslizan de lado a lado",
   "obligatorio": true,
   "sizeBytes": 468386,
-  "sha256": "e2536d6e220fca506ae8e9b1e88b4ae7ed0377c5afce17c2fd3569d456993d0d"
+  "sha256": "eff3d11001435842b857bfcfc976dcaf728bd2d9fdd3d5f9656602732eecc837"
 }

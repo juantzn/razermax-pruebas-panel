@@ -1,9 +1,9 @@
 {
-  "versionCode": 93,
-  "versionName": "3.72-pruebas",
-  "apkUrl": "https://raw.githubusercontent.com/juantzn/razermax-pruebas-panel/main/razermax-pruebas-v3.72.apk",
-  "notas": "Peliculas, Series y Cuentas separados",
+  "versionCode": 94,
+  "versionName": "3.73-pruebas",
+  "apkUrl": "https://raw.githubusercontent.com/juantzn/razermax-pruebas-panel/main/razermax-pruebas-v3.73.apk",
+  "notas": "Abajo en una linea, logo parejo y trailer nativo",
   "obligatorio": true,
   "sizeBytes": 468386,
-  "sha256": "a2533cd52b382132583dabc1649ffb9ff83d4e1f682f9f9ae11738928a1c1b82"
+  "sha256": "e4f43c19327669f8215c7264a91273bddf59164d07f47aa3e1ec97faf6366784"
 }

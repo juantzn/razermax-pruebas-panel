@@ -345,6 +345,17 @@ body.sheetOpen{overflow:hidden}
           <button data-f="programadas" onclick="Panel.setFilter('mov','programadas',this)">Programadas</button>
         </div></div>
       <div class="msg" id="movListMsg"></div>
+      <h3>Catálogo TMDB de la app</h3>
+      <p class="lead">Estas son las películas y series que salen en tu app por la API. Toca Añadir o Editar para ponerles tu video y tu tráiler, igual que una película publicada.</p>
+      <div class="toolbar"><div class="toolbarTop"><div class="searchBox"><input id="tmdbSearch" type="search" placeholder="Buscar en TMDB…"></div>
+      <button class="btn" onclick="Panel.loadTmdbCatalog()">Buscar</button></div>
+      <div class="filterPills">
+        <button id="tmdbKindMovie" class="on" onclick="Panel.setTmdbKind('movie',this)">Películas</button>
+        <button id="tmdbKindTv" onclick="Panel.setTmdbKind('tv',this)">Series</button>
+      </div></div>
+      <div class="msg" id="tmdbCatalogMsg"></div>
+      <div id="tmdbCatalogList" class="cardGrid"></div>
+      <h3>Tus películas publicadas</h3>
       <div id="moviesList" class="cardGrid"><div class="skel"></div></div>
       <div class="formSheet" id="movFormPanel" hidden><div class="formSheetCard">
         <div class="formHead"><h3 id="movFormTitle">Nueva película</h3><button class="iconBtn" aria-label="Cerrar" onclick="Panel.closeMovieForm()">✕</button></div>
@@ -666,7 +677,7 @@ var Panel={
     var box=$(k==="mov"?"movFilters":"accFilters");
     if(box)Array.prototype.forEach.call(box.querySelectorAll("button"),function(b){
       b.classList.toggle("on",b===btn);});
-    if(k==="mov")Panel.renderMovies(); else Panel.renderAccounts();},
+    if(k==="mov"){Panel.renderMovies();Panel.renderTmdbCatalog();} else Panel.renderAccounts();},
   confirmDelete:function(title,text,fn){
     $("confirmTitle").textContent=title;$("confirmText").textContent=text;
     Panel._confirmFn=fn;$("confirmModal").hidden=false;document.body.classList.add("sheetOpen");},
@@ -1400,6 +1411,68 @@ var Panel={
       setTimeout(function(){URL.revokeObjectURL(a.href);},4000);
       Panel.toast("Respaldo descargado");
     }).catch(function(e){Panel.toast(Panel.friendlyError(e));});
+  },
+  tmdbKind:"movie",tmdbCatalog:[],
+  tmdbGenres:{28:"Acción",12:"Aventura",16:"Animación",35:"Comedia",80:"Crimen",99:"Documental",18:"Drama",10751:"Familia",14:"Fantasía",36:"Historia",27:"Terror",10402:"Música",9648:"Misterio",10749:"Romance",878:"Ciencia ficción",53:"Suspense",10752:"Bélica",37:"Western",10759:"Acción",10762:"Infantil",10765:"Ciencia ficción",10766:"Telenovela"},
+  setTmdbKind:function(kind,btn){Panel.tmdbKind=kind;
+    $("tmdbKindMovie").classList.toggle("on",kind==="movie");
+    $("tmdbKindTv").classList.toggle("on",kind==="tv");
+    Panel.loadTmdbCatalog();},
+  tmdbKey:function(){return ($("setTmdbKey")?$("setTmdbKey").value.trim():"");},
+  loadTmdbCatalog:function(){
+    var key=Panel.tmdbKey(),box=$("tmdbCatalogList");
+    if(!key){Panel.msg("tmdbCatalogMsg","Primero pega tu API key de TMDB en Ajustes y guarda.");return;}
+    var q=$("tmdbSearch").value.trim(),kind=Panel.tmdbKind;
+    Panel.msg("tmdbCatalogMsg","Cargando catálogo TMDB…",true);
+    var url=q?("https://api.themoviedb.org/3/search/"+kind+"?api_key="+encodeURIComponent(key)+"&language=es&query="+encodeURIComponent(q)+"&page=1")
+      :("https://api.themoviedb.org/3/discover/"+kind+"?api_key="+encodeURIComponent(key)+"&language=es&sort_by=popularity.desc&page=1");
+    fetch(url).then(function(r){if(!r.ok)throw new Error("tmdb");return r.json();})
+    .then(function(d){Panel.tmdbCatalog=(d.results||[]).map(function(r){
+        var g=(r.genre_ids||[]).map(function(id){return Panel.tmdbGenres[id];}).filter(Boolean);
+        if(kind==="tv")g.push("Serie");
+        return {tmdbId:r.id,kind:kind,title:r.title||r.name||"",genre:g.join(" · "),
+          year:String(r.release_date||r.first_air_date||"").slice(0,4),
+          desc:r.overview||"",poster:r.poster_path?("https://image.tmdb.org/t/p/w500"+r.poster_path):""};});
+      Panel.msg("tmdbCatalogMsg","",true);Panel.renderTmdbCatalog();})
+    .catch(function(){Panel.msg("tmdbCatalogMsg","No se pudo cargar TMDB. Revisa tu API key en Ajustes.");});
+  },
+  renderTmdbCatalog:function(){
+    var box=$("tmdbCatalogList");if(!box)return;
+    box.innerHTML=Panel.tmdbCatalog.length?Panel.tmdbCatalog.map(function(m,i){
+      var own=Panel.movies.filter(function(x){return x.title.toLowerCase()===m.title.toLowerCase();})[0];
+      return '<div class="item">'+(m.poster?'<img class="posterThumb" loading="lazy" src="'+esc(m.poster)+'" alt="">':'<div class="posterThumb posterThumbFallback">'+icon("film")+'</div>')+
+      '<div class="cardBody"><h4>'+esc(m.title)+' '+(own?'<span class="pill g">En tu panel</span>':'<span class="pill y">Solo catálogo</span>')+'</h4>'+
+      '<p>'+esc([m.genre,m.year].filter(Boolean).join(" · "))+'</p>'+
+      '<div class="actions"><button class="btn small" onclick="Panel.addTmdbToPanel('+i+')">'+(own?"Editar":"Añadir a la app")+'</button>'+
+      '<button class="btn small ghost" onclick="Panel.tmdbTrailer('+i+',true)">Tráiler</button></div></div></div>';
+    }).join(""):'<div class="empty">Toca Buscar para ver el catálogo TMDB.</div>';
+  },
+  tmdbTrailer:function(i,open){
+    var m=Panel.tmdbCatalog[i],key=Panel.tmdbKey();if(!m||!key)return Promise.resolve("");
+    return fetch("https://api.themoviedb.org/3/"+m.kind+"/"+m.tmdbId+"/videos?api_key="+encodeURIComponent(key)+"&language=es")
+    .then(function(r){return r.json();}).then(function(d){
+      var v=(d.results||[]).filter(function(x){return x.site==="YouTube"&&x.type==="Trailer";})[0]
+        ||(d.results||[]).filter(function(x){return x.site==="YouTube";})[0];
+      var url=v?("https://www.youtube.com/watch?v="+v.key):"";
+      if(open){if(url)window.open(url,"_blank");else Panel.toast("TMDB no tiene tráiler para esta.");}
+      return url;}).catch(function(){return "";});
+  },
+  addTmdbToPanel:function(i){
+    var m=Panel.tmdbCatalog[i];if(!m)return;
+    var own=Panel.movies.filter(function(x){return x.title.toLowerCase()===m.title.toLowerCase();})[0];
+    if(own){Panel.editMovie(own.id);
+      if(!$("movTrailer").value)Panel.tmdbTrailer(i,false).then(function(u){
+        if(u){$("movTrailer").value=u;Panel.trailerTyped();}});
+      return;}
+    Panel.resetMovieForm();
+    $("movTitle").value=m.title;$("movGenre").value=m.genre;$("movYear").value=m.year;
+    $("movDesc").value=m.desc;$("movPosterUrl").value=m.poster;
+    $("movPublished").checked=true;$("movFormTitle").textContent="Añadir desde TMDB";
+    Panel.posterPreviewShow(m.poster);Panel.openSheet("movFormPanel");
+    Panel.tmdbTrailer(i,false).then(function(u){
+      if(u){$("movTrailer").value=u;Panel.trailerTyped();
+        Panel.msg("movMsg","Tráiler puesto solo. Pega tu enlace de video y guarda para publicarla.",true);}
+      else Panel.msg("movMsg","Pega tu enlace de video y tu tráiler, y guarda para publicarla.",true);});
   },
   copyMovieLink:function(id){
     var m=Panel.movies.filter(function(x){return x.id===id;})[0];

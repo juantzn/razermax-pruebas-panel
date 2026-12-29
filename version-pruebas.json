@@ -1,9 +1,9 @@
 {
-  "versionCode": 94,
-  "versionName": "3.73-pruebas",
-  "apkUrl": "https://raw.githubusercontent.com/juantzn/razermax-pruebas-panel/main/razermax-pruebas-v3.73.apk",
-  "notas": "Abajo en una linea, logo parejo y trailer nativo",
+  "versionCode": 95,
+  "versionName": "3.74-pruebas",
+  "apkUrl": "https://raw.githubusercontent.com/juantzn/razermax-pruebas-panel/main/razermax-pruebas-v3.74.apk",
+  "notas": "Video Archive mas rapido sin trabas",
   "obligatorio": true,
   "sizeBytes": 468386,
-  "sha256": "e4f43c19327669f8215c7264a91273bddf59164d07f47aa3e1ec97faf6366784"
+  "sha256": "f52ae0e6228ccc7354c0ae95ee1d6c12e3ad0ef625d291d22e591709a8c3a188"
 }

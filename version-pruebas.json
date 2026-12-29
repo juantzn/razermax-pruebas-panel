@@ -1,0 +1,9 @@
+{
+  "versionCode": 87,
+  "versionName": "3.66-pruebas",
+  "apkUrl": "https://raw.githubusercontent.com/juantzn/razermax-pruebas-panel/main/razermax-pruebas-v3.66.apk",
+  "notas": "Catalogo TMDB y actualizacion automatica",
+  "obligatorio": true,
+  "sizeBytes": 468386,
+  "sha256": "6d8f048a6b306a7bc419fd118ea106a69d51bd7a9f8c24b1bff1b614a3efd05a"
+}

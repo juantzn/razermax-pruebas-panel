@@ -1,9 +1,9 @@
 {
-  "versionCode": 99,
-  "versionName": "3.78-pruebas",
-  "apkUrl": "https://raw.githubusercontent.com/juantzn/razermax-pruebas-panel/main/razermax-pruebas-v3.78.apk",
-  "notas": "Trailer en las destacadas como la primera",
+  "versionCode": 100,
+  "versionName": "3.79-pruebas",
+  "apkUrl": "https://raw.githubusercontent.com/juantzn/razermax-pruebas-panel/main/razermax-pruebas-v3.79.apk",
+  "notas": "Trailer del panel y logo estables, tiempo real y categorias parejas",
   "obligatorio": true,
-  "sizeBytes": 468386,
-  "sha256": "6ef3832e16c477f34ea86650fc9ffe77f472e71532fd74d70f1c9db4269e8d91"
+  "sizeBytes": 472482,
+  "sha256": "832223d0e2798c3c030cca1bb58b810c1501cc121d663225939355df2f939105"
 }

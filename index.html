@@ -1465,7 +1465,7 @@ var Panel={
     if(own){Panel.editMovie(own.id);
       if(focusId)setTimeout(function(){var el=$(focusId);if(el){el.focus();el.scrollIntoView({block:"center"});}},80);
       if(!$("movTrailer").value)Panel.tmdbTrailer(i,false).then(function(u){
-        if(u){$("movTrailer").value=u;Panel.trailerTyped();}});
+        if(u&&!$("movTrailer").value){$("movTrailer").value=u;Panel.trailerTyped();}});
       return;}
     Panel.resetMovieForm();
     $("movTitle").value=m.title;$("movGenre").value=m.genre;$("movYear").value=m.year;
@@ -1474,7 +1474,7 @@ var Panel={
     Panel.posterPreviewShow(m.poster);Panel.openSheet("movFormPanel");
     if(focusId)setTimeout(function(){var el=$(focusId);if(el){el.focus();el.scrollIntoView({block:"center"});}},80);
     Panel.tmdbTrailer(i,false).then(function(u){
-      if(u){$("movTrailer").value=u;Panel.trailerTyped();
+      if(u&&!$("movTrailer").value){$("movTrailer").value=u;Panel.trailerTyped();
         Panel.msg("movMsg","Tráiler puesto solo. Pega tu enlace de video y guarda para publicarla.",true);}
       else Panel.msg("movMsg","Pega tu enlace de video y tu tráiler, y guarda para publicarla.",true);});
   },
@@ -1656,7 +1656,10 @@ var Panel={
     var existing=id?Panel.movies.filter(function(x){return x.id===id;})[0]:null;
     if(videoUrl){body.video_kind="link";body.video_url=videoUrl;body.video_path="";}
     else if(existing&&existing.video_kind==="link"){body.video_kind="link";body.video_url=existing.video_url;body.video_path="";}
-    else {body.video_kind="none";body.video_url="";body.video_path="";body.published=false;}
+    else {body.video_kind="none";body.video_url="";body.video_path="";
+      /* v3.79: se respeta "Publicada" aunque todavia no haya video:
+         asi el trailer se ve en la app; el MP4 se agrega despues. */
+      Panel._saveNote=body.published?" Sin video todavía: en la app se ve con su tráiler; agrega el MP4 cuando lo tengas.":"";}
     var first=id
       ?Panel.api("/rest/v1/movies?id=eq."+id,{method:"PATCH",body:body,headers:{Prefer:"return=representation"}})
       :Panel.api("/rest/v1/movies",{method:"POST",body:body,headers:{Prefer:"return=representation"}});
@@ -1681,7 +1684,8 @@ var Panel={
       $("movSaveBtn").disabled=false;$("movSaveBtn").textContent="Guardar película";
       var note=Panel._posterNote;Panel._posterNote="";
       Panel.resetMovieForm(true);Panel.loadMovies();Panel.loadSummary();
-      Panel.msg("movListMsg","Película guardada. Si está publicada, ya se ve en la app."+(note?" "+note:""),true);
+      Panel.msg("movListMsg","Película guardada. Si está publicada, ya se ve en la app."+(note?" "+note:"")+(Panel._saveNote||""),true);
+      Panel._saveNote="";
       Panel.toast("Película guardada");
     }).catch(function(e){
       $("movSaveBtn").disabled=false;$("movSaveBtn").textContent="Guardar película";

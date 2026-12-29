@@ -1,9 +1,9 @@
 {
-  "versionCode": 95,
-  "versionName": "3.74-pruebas",
-  "apkUrl": "https://raw.githubusercontent.com/juantzn/razermax-pruebas-panel/main/razermax-pruebas-v3.74.apk",
-  "notas": "Video Archive mas rapido sin trabas",
+  "versionCode": 96,
+  "versionName": "3.75-pruebas",
+  "apkUrl": "https://raw.githubusercontent.com/juantzn/razermax-pruebas-panel/main/razermax-pruebas-v3.75.apk",
+  "notas": "Anadir MP4 no cambia portada ni nombre",
   "obligatorio": true,
   "sizeBytes": 468386,
-  "sha256": "f52ae0e6228ccc7354c0ae95ee1d6c12e3ad0ef625d291d22e591709a8c3a188"
+  "sha256": "e2536d6e220fca506ae8e9b1e88b4ae7ed0377c5afce17c2fd3569d456993d0d"
 }

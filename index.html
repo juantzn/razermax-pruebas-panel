@@ -205,6 +205,14 @@ body.sheetOpen{overflow:hidden}
 }
 @media(min-width:1100px){main{max-width:1120px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+
+/* v3.87 servidores MP4/HLS */
+.srvRow{border:1px solid rgba(128,128,128,.35);border-radius:12px;padding:12px;margin:0 0 10px}
+.srvRow .srvHead{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
+.srvRow .srvHead b{font-size:14px}
+.srvGrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.srvGrid label{margin-top:6px}
+.srvRec{display:flex;align-items:center;gap:8px;margin-top:10px;font-weight:700}
 </style></head><body>
 
 <!-- CONFIGURACIÓN (primera vez) -->
@@ -373,8 +381,11 @@ body.sheetOpen{overflow:hidden}
         <p class="coverHint" id="movPosterHint" hidden>Así se verá en la app: si tu portada es vertical, se acomoda completa sin recortar, con los lados borrosos.</p>
         <label>…o enlace https de la portada</label>
         <input id="movPosterUrl" placeholder="https://…/portada.jpg" oninput="Panel.posterUrlTyped()">
-        <label>Enlace del video: MP4 directo de Internet Archive</label>
-        <div class="row videoUrlRow"><input id="movVideoUrl" placeholder="https://…/pelicula.mp4 o pelicula.mkv" oninput="Panel.videoUrlTyped()"><button class="btn ghost small" type="button" onclick="Panel.testVideo()">Probar video</button></div>
+        <label>Servidores de tu película: links directos MP4 o HLS (.m3u8)</label>
+        <div class="hint">Solo películas tuyas o con permiso. Pega el link directo que termina en .mp4 o .m3u8. No sirven embeds ni páginas de video. En la app: 1 servidor abre directo; varios, sale el selector con estrella en el recomendado. Para series pon Temporada y Episodio en cada servidor.</div>
+        <div id="movServers"></div>
+        <button class="btn ghost small" type="button" onclick="Panel.addServerRow()">+ Agregar servidor</button>
+        <div class="row videoUrlRow" style="margin-top:8px"><button class="btn ghost small" type="button" onclick="Panel.testVideo()">Probar video del Servidor 1</button></div>
         <details class="howto"><summary>¿Cómo sacar el enlace?</summary><p>Sube tu video .mp4 a tu cuenta de archive.org. En la página del video baja hasta <b>Download Options</b>, clic derecho en el archivo <b>MPEG4</b> (o el .mp4 original) → <b>Copiar dirección de enlace</b>. Debe empezar con https://archive.org/download/ y terminar en .mp4.</p></details>
         <p class="coverHint" id="movVideoHint" hidden></p>
         <button class="btn ghost small" type="button" id="movFindMp4Btn" hidden onclick="Panel.findArchiveMp4()">Buscar .mp4</button>
@@ -742,6 +753,63 @@ var Panel={
     if(m)return "https://archive.org/download/"+m[1]+"/"+m[2];
     return v;
   },
+
+  /* v3.87 servidores MP4/HLS propios. Se guardan en video_url (campo
+     protegido: la app solo lo recibe tras el anuncio; el catalogo
+     publico no lo expone). 1 servidor simple = enlace pelado, igual
+     que antes; varios o con datos = JSON {"v":1,"servers":[...]}. */
+  embedHost:function(url){return /(dropload|doodstream|dood\.|mixdrop|supervideo|vidsrc|streamtape|filemoon|vidhide|voe\.|upstream)/i.test(String(url||""));},
+  parseServers:function(raw){
+    var v=String(raw||"").trim();if(!v)return[];
+    if(v.charAt(0)==="{"){try{var d=JSON.parse(v);
+      return (d&&Array.isArray(d.servers))?d.servers:[];}catch(e){return[];}}
+    return [{name:"",url:v,lang:"",quality:"",order:1,recommended:true,season:"",episode:""}];
+  },
+  serverRowHtml:function(s,i){
+    s=s||{};
+    var escA=function(x){return esc(String(x==null?"":x));};
+    return '<div class="srvRow"><div class="srvHead"><b>Servidor '+(i+1)+'</b>'+
+      '<button class="btn small danger" type="button" onclick="Panel.removeServerRow(this)">Borrar</button></div>'+
+      '<label>Nombre (opcional)</label><input class="srvName" placeholder="Ej. Servidor 1" value="'+escA(s.name)+'">'+
+      '<label>Link directo MP4 o HLS</label><input class="srvUrl" '+(i===0?'id="movVideoUrl" oninput="Panel.videoUrlTyped()" ':'')+
+      'placeholder="https://…/pelicula.mp4 o https://…/lista.m3u8" value="'+escA(s.url)+'">'+
+      '<div class="srvGrid"><div><label>Idioma (opcional)</label><input class="srvLang" placeholder="Ej. Latino" value="'+escA(s.lang)+'"></div>'+
+      '<div><label>Calidad (opcional)</label><input class="srvQuality" placeholder="Ej. 1080p" value="'+escA(s.quality)+'"></div>'+
+      '<div><label>Orden</label><input class="srvOrder" type="number" min="1" value="'+escA(s.order||(i+1))+'"></div>'+
+      '<div><label>Temporada (series)</label><input class="srvSeason" type="number" min="0" placeholder="Ej. 1" value="'+escA(s.season)+'"></div>'+
+      '<div><label>Episodio (series)</label><input class="srvEpisode" type="number" min="0" placeholder="Ej. 1" value="'+escA(s.episode)+'"></div></div>'+
+      '<label class="srvRec"><input class="srvRecommended" type="checkbox" '+(s.recommended?"checked":"")+'> Recomendado (estrella en la app)</label></div>';
+  },
+  renderServerRows:function(list){
+    var box=$("movServers");if(!box)return;
+    if(!list||!list.length)list=[{}];
+    box.innerHTML=list.map(function(s,i){return Panel.serverRowHtml(s,i);}).join("");
+  },
+  addServerRow:function(){
+    var cur=Panel.collectServers(true);
+    cur.push({order:cur.length+1});
+    Panel.renderServerRows(cur);
+  },
+  removeServerRow:function(btn){
+    var row=btn.closest(".srvRow");if(row)row.remove();
+    var cur=Panel.collectServers(true);
+    Panel.renderServerRows(cur.length?cur:[{}]);
+    Panel.videoUrlTyped();
+  },
+  collectServers:function(keepEmpty){
+    var rows=document.querySelectorAll("#movServers .srvRow"),out=[];
+    rows.forEach(function(r,i){
+      var get=function(c){var el=r.querySelector(c);return el?el.value.trim():"";};
+      var s={name:get(".srvName"),url:Panel.normalizeArchiveUrl(get(".srvUrl")),
+        lang:get(".srvLang"),quality:get(".srvQuality"),
+        order:parseInt(get(".srvOrder"),10)||(i+1),
+        recommended:!!(r.querySelector(".srvRecommended")||{}).checked,
+        season:get(".srvSeason")===""?null:parseInt(get(".srvSeason"),10),
+        episode:get(".srvEpisode")===""?null:parseInt(get(".srvEpisode"),10)};
+      if(s.url||keepEmpty)out.push(s);
+    });
+    return out;
+  },
   findArchiveMp4:function(){
     var v=$("movVideoUrl").value.trim();
     var m=/archive\.org\/details\/([^/?#]+)/i.exec(v);
@@ -778,7 +846,8 @@ var Panel={
       Panel.toast(t);}
     if(!url){cerca("Primero pega el enlace del video.");return;}
     if(/archive\.org\/details\//i.test(url)){Panel.videoUrlTyped();Panel.toast("Ese enlace es de la página (details). Toca Buscar .mp4.");return;}
-    if(Panel.isYouTubeUrl(url)){cerca("Es YouTube: en la app se reproduce dentro, no hace falta probarlo aquí.");return;}
+    if(Panel.embedHost(url)||Panel.isYouTubeUrl(url)){cerca("Ese no es un link directo MP4/HLS. Pega el .mp4 o .m3u8 de tu película.");return;}
+    if(/\.m3u8(\?|#|$)/i.test(url)){cerca("Es HLS (.m3u8): se prueba en la app, aquí no se puede.");return;}
     if(!/^https:\/\//.test(url)||!/\.(mp4|webm|mov|m4v)(\?|#|$)/i.test(url)){
       cerca("Pega un enlace directo .mp4 de Internet Archive para probarlo.");return;}
     var modal=$("videoTestModal"),player=$("videoTestPlayer"),msg=$("videoTestMsg");
@@ -1370,11 +1439,10 @@ var Panel={
     box.innerHTML=list.length?list.map(function(m,i){
       var src=Panel.posterSrc(m);
       var scheduled=!!(m.publish_at&&Date.parse(m.publish_at)>now);
-      var linkType=m.video_kind!=="link"||!m.video_url
+      var srvList=Panel.parseServers(m.video_url);
+      var linkType=m.video_kind!=="link"||!srvList.length
         ? '<span class="pill r">Sin video</span>'
-        : Panel.isArchiveMp4(m.video_url)?'<span class="pill g">Internet Archive</span>'
-        : Panel.isYouTubeUrl(m.video_url)?'<span class="pill y">YouTube</span>'
-        : '<span class="pill">Enlace https</span>';
+        : '<span class="pill g">'+srvList.length+(srvList.length===1?" servidor MP4/HLS":" servidores MP4/HLS")+'</span>';
       var thumb=src
         ? '<img class="posterThumb" loading="lazy" decoding="async" src="'+esc(src)+'" alt="" onerror="Panel.posterFallback(this)">'
         : '<div class="posterThumb posterThumbFallback">'+icon("film")+'</div>';
@@ -1480,12 +1548,14 @@ var Panel={
   },
   copyMovieLink:function(id){
     var m=Panel.movies.filter(function(x){return x.id===id;})[0];
-    if(m&&m.video_url)Panel.copyText(m.video_url);
+    var svcs=m?Panel.parseServers(m.video_url):[];
+    if(svcs.length&&svcs[0].url)Panel.copyText(svcs[0].url);
     else Panel.toast("Esta película no tiene enlace de video.");
   },
   resetMovieForm:function(close){
-    ["movId","movTitle","movGenre","movYear","movDuration","movDesc","movPosterUrl","movVideoUrl","movPublishAt","movTrailer"]
+    ["movId","movTitle","movGenre","movYear","movDuration","movDesc","movPosterUrl","movPublishAt","movTrailer"]
       .forEach(function(id){$(id).value="";});
+    Panel.renderServerRows([{}]);
     Panel._revokeObjUrl("movPoster");Panel.closeTestVideo();
     $("movPosterFile").value="";Panel._posterImg=null;Panel.posterPreviewShow("");
     Panel.videoUrlTyped();Panel.trailerTyped();
@@ -1499,7 +1569,7 @@ var Panel={
     $("movId").value=m.id;$("movTitle").value=m.title;$("movGenre").value=m.genre||"";
     $("movYear").value=m.year||"";$("movDuration").value=m.duration||"";
     $("movDesc").value=m.description||"";$("movPosterUrl").value=m.poster_url||"";
-    $("movVideoUrl").value=m.video_kind==="link"?(m.video_url||""):"";
+    Panel.renderServerRows(m.video_kind==="link"?Panel.parseServers(m.video_url):[{}]);
     $("movPublished").checked=!!m.published;
     $("movPublishAt").value=m.publish_at?(function(d){var p=function(n){return(n<10?"0":"")+n;};
       return d.getFullYear()+"-"+p(d.getMonth()+1)+"-"+p(d.getDate())+"T"+p(d.getHours())+":"+p(d.getMinutes());})(new Date(m.publish_at)):"";
@@ -1643,11 +1713,20 @@ var Panel={
       published:$("movPublished").checked,publish_at:$("movPublishAt").value?new Date($("movPublishAt").value).toISOString():null,trailer_url:$("movTrailer").value.trim(),updated_at:new Date().toISOString()};
     if(!body.title){Panel.msg("movMsg","Escribe el título de la película.");return;}
     if(body.poster_url&&body.poster_url.indexOf("https://")!==0){Panel.msg("movMsg","La portada debe ser un enlace https.");return;}
-    var videoUrl=Panel.normalizeArchiveUrl($("movVideoUrl").value);
-    $("movVideoUrl").value=videoUrl;
-    if(videoUrl&&videoUrl.indexOf("https://")!==0){Panel.msg("movMsg","El video debe ser un enlace https.");return;}
-    if(videoUrl&&!Panel.isYouTubeUrl(videoUrl)&&!/\.(mp4|webm|mov|m4v|mkv|m3u8)(\?|#|$)/i.test(videoUrl)){
-      Panel.msg("movMsg","Ese enlace no es un video directo. Pega el .mp4 de Internet Archive (Download Options → MPEG4 → Copiar dirección de enlace).");return;}
+    var servers=Panel.collectServers(false);
+    for(var si=0;si<servers.length;si++){
+      var su=servers[si].url;
+      if(Panel.embedHost(su)||Panel.isYouTubeUrl(su)||su.indexOf("https://")!==0||!/\.(mp4|m3u8)(\?|#|$)/i.test(su)){
+        Panel.msg("movMsg","Servidor "+(si+1)+": pega solo un link directo https que termine en .mp4 o .m3u8, de tu propia película. No sirven embeds ni páginas de video.");return;}
+      if((servers[si].season==null)!==(servers[si].episode==null)){
+        Panel.msg("movMsg","Servidor "+(si+1)+": en series pon Temporada y Episodio, los dos.");return;}
+    }
+    servers.sort(function(x,y){return x.order-y.order;});
+    servers.forEach(function(s,i){if(!s.name)s.name="Servidor "+(i+1);});
+    if(servers.length&&!servers.some(function(s){return s.recommended;}))servers[0].recommended=true;
+    var simpleOne=servers.length===1&&!servers[0].lang&&!servers[0].quality&&
+      servers[0].season==null&&servers[0].episode==null;
+    var videoUrl=!servers.length?"":(simpleOne?servers[0].url:JSON.stringify({v:1,servers:servers}));
     if(body.trailer_url&&body.trailer_url.indexOf("https://")!==0){Panel.msg("movMsg","El tráiler debe ser un enlace https.");return;}
     if(body.trailer_url&&!Panel.isYouTubeUrl(body.trailer_url)&&!/\.(mp4|webm|mov|m4v)(\?|#|$)/i.test(body.trailer_url)){
       Panel.msg("movMsg","El tráiler debe ser un enlace de YouTube o un .mp4 directo.");return;}
@@ -1655,7 +1734,7 @@ var Panel={
     $("movSaveBtn").disabled=true;$("movSaveBtn").textContent="Guardando…";
     var existing=id?Panel.movies.filter(function(x){return x.id===id;})[0]:null;
     if(videoUrl){body.video_kind="link";body.video_url=videoUrl;body.video_path="";}
-    else if(existing&&existing.video_kind==="link"){body.video_kind="link";body.video_url=existing.video_url;body.video_path="";}
+    /* v3.87: sin servidores en el formulario = sin video (borrar es borrar) */
     else {body.video_kind="none";body.video_url="";body.video_path="";
       /* v3.79: se respeta "Publicada" aunque todavia no haya video:
          asi el trailer se ve en la app; el MP4 se agrega despues. */

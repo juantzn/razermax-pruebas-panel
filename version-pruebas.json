@@ -1,9 +1,9 @@
 {
-  "apkUrl": "https://raw.githubusercontent.com/juantzn/razermax-pruebas-panel/main/razermax-pruebas-v3.86.apk",
-  "notas": "Detalle centrado parejo: Para ti, genero principal y ano, logo centrado y distancias parejas",
+  "apkUrl": "https://raw.githubusercontent.com/juantzn/razermax-pruebas-panel/main/razermax-pruebas-v3.87.apk",
+  "notas": "Servidores MP4/HLS propios por pelicula y episodio, selector con recomendado",
   "obligatorio": true,
-  "sha256": "29ef5f2123fd1c02ed49a73c159c4c2949c44fdf6759c9f50d6a255e979ffb65",
+  "sha256": "290a55dca5ebfff1717e5a03387334340c5a7aa716509e9f391d97bb06f7e1a1",
   "sizeBytes": 476578,
-  "versionCode": 107,
-  "versionName": "3.86-pruebas"
+  "versionCode": 108,
+  "versionName": "3.87-pruebas"
 }
